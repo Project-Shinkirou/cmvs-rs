@@ -8,6 +8,8 @@ fn check(services: &ServiceContext) -> Result<(), Failure> { if services.is_canc
 fn upstream(error: Box<dyn std::error::Error>) -> Failure {
     if let Some(cause) = error.downcast_ref::<crate::platform::Unsupported>() {
         Failure::new(abi::UNSUPPORTED, "CMVS_RS_HOST_UNSUPPORTED", cause.0)
+    } else if let Some(cause) = error.downcast_ref::<crate::platform::HostFailure>() {
+        Failure::new(cause.status, "CMVS_RS_HOST_REQUEST", cause.to_string())
     } else { failed(error.to_string()) }
 }
 pub fn run(path: &str, settings: Settings, window: abi::WindowState, services: Arc<ServiceContext>, commands: Receiver<Command>, ready: &SyncSender<Result<Arc<Shared>, Failure>>) -> Result<(), Failure> {
@@ -87,6 +89,8 @@ fn pump(startup: &mut Startup<'_>, backend: &mut Backend, input: &mut GameInput,
     let mut next = start;
     let mut controlled_pause = false;
     let mut paused = suspended;
+    let mut cursor_visibility = cmvs_core::cursor::CursorVisibility::default();
+    let mut cursor_shown = true;
     audio.set_active(!paused);
     while !shared.services.is_cancelled() {
         let timeout = next.saturating_duration_since(Instant::now()).min(Duration::from_millis(10));
@@ -127,7 +131,24 @@ fn pump(startup: &mut Startup<'_>, backend: &mut Backend, input: &mut GameInput,
         if shared.services.is_cancelled() { break; }
         if paused { next = Instant::now() + Duration::from_millis(10); continue; }
         if Instant::now() < next { continue; }
-        if input_due { input.frame(bindings, canvas, startup.input_mut()); input_due = false; }
+        if input_due {
+            input.frame(bindings, canvas, startup.input_mut());
+            input_due = false;
+            let position = input.cursor_position(canvas);
+            let visible = cursor_visibility.update(
+                start.elapsed().as_millis() as u32,
+                startup.settings().cursor_auto_clear(),
+                position.is_some(),
+                position.unwrap_or_default(),
+            );
+            let visible = position.is_none() || visible;
+            if visible != cursor_shown {
+                backend.request(abi::WINDOW_POINTER, |request| {
+                    request.flags = abi::POINTER_SET_VISIBILITY | if visible { abi::POINTER_VISIBLE } else { 0 };
+                }, &mut []).map_err(upstream)?;
+                cursor_shown = visible;
+            }
+        }
         let slice = Instant::now();
         let mut yielded = false;
         let mut inactive = false;

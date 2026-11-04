@@ -56,7 +56,7 @@ static PROBE_GAME: Mutex<String> = Mutex::new(String::new());
 // Engine startup conventions, not a title/hash list. Profile selection remains upstream.
 fn matches_engine(root: &Path) -> Result<bool, Failure> {
     use std::io::Read;
-    for name in ["data/pack/start.ps3", "data/pack/start.ps2", "start.ps3", "start.ps2"] {
+    for name in ["data/pack/start.ps3", "data/pack/start.ps2"] {
         let mut file = match std::fs::File::open(root.join(name)) {
             Ok(file) => file,
             Err(e) if e.kind() == std::io::ErrorKind::NotFound => continue,
@@ -71,11 +71,12 @@ unsafe extern "C" fn probe(path: abi::Bytes, output: *mut abi::ProbeResult, erro
     boundary(error, || {
         initialized()?;
         if output.is_null() { return Err(invalid(abi::INVALID_ARGUMENT)); }
-        let root = Path::new(unsafe { path.text(32768) }.map_err(invalid)?);
+        let path = unsafe { path.text(32768) }.map_err(invalid)?;
+        let root = Path::new(path);
         if !matches_engine(root)? { return Err(invalid(abi::NO_MATCH)); }
         let mut name = PROBE_GAME.lock().map_err(|_| invalid(abi::PANICKED))?;
-        // Stable content identity without revealing a host path.
-        *name = cmvs_core::digest::sha256(root.to_string_lossy().as_bytes()).iter().map(|b| format!("{b:02x}")).collect();
+        // Path-derived identity, without exposing the host path in metadata.
+        *name = cmvs_core::digest::to_hex(&cmvs_core::digest::sha256(path.as_bytes()));
         unsafe { output.write(abi::ProbeResult { game_id: abi::Bytes::new(name.as_bytes()), format: abi::Bytes::new(b"cmvs.ps2a"), confidence_permyriad: 9500, reserved: 0 }) };
         Ok(())
     })

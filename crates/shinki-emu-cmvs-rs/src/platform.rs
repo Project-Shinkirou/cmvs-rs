@@ -13,6 +13,14 @@ fn unsupported(message: &'static str) -> Box<dyn Error> {
     tracing::error!(event = "cmvs-rs.host.unsupported", request = message, "C ABI v3 lacks required host capability");
     Box::new(Unsupported(message))
 }
+#[derive(Debug)]
+pub struct HostFailure { pub status: abi::Status, kind: u32 }
+impl std::fmt::Display for HostFailure {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "host window request {} failed with status {}", self.kind, self.status)
+    }
+}
+impl Error for HostFailure {}
 static CURSOR_WARNING: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 pub struct Backend {
     pub shared: Arc<Shared>, pub encoding: TextEncoding, pub font: Option<FontRenderer>,
@@ -22,9 +30,9 @@ pub struct Backend {
 impl Backend {
     pub fn request(&self, kind: u32, configure: impl FnOnce(&mut abi::WindowRequest), text: &mut [u8]) -> Result<abi::WindowResult, Box<dyn Error>> {
         let services = &self.shared.services;
-        if services.is_cancelled() { return Err("host operation cancelled".into()); }
-        let service = services.window.ok_or("host window service unavailable")?;
-        let callback = service.request.ok_or("host window service unavailable")?;
+        if services.is_cancelled() { return Err(Box::new(HostFailure { status: abi::CANCELLED, kind })); }
+        let service = services.window.ok_or_else(|| unsupported("WindowService: host service unavailable"))?;
+        let callback = service.request.ok_or_else(|| unsupported("WindowService: request callback unavailable"))?;
         let id = self.request_id.get().checked_add(1).ok_or("window request identity exhausted")?;
         self.request_id.set(id);
         let mut request = abi::WindowRequest {
@@ -41,7 +49,7 @@ impl Backend {
         services.waiting.store(true, Ordering::Release);
         let status = unsafe { callback(service.context, &request, &mut result, &mut error) };
         services.waiting.store(false, Ordering::Release);
-        if status != abi::OK { return Err(format!("host window request {kind} failed with status {status}").into()); }
+        if status != abi::OK { return Err(Box::new(HostFailure { status, kind })); }
         if result.input.data != text.as_mut_ptr() || result.input.capacity != text.len() || result.input.len > text.len() {
             return Err("host returned an invalid window text buffer".into());
         }
