@@ -5,6 +5,8 @@ use std::{ffi::c_void, path::Path, sync::{Arc, Mutex, atomic::{AtomicBool, Atomi
 mod config;
 mod platform;
 mod session;
+#[cfg(test)]
+mod tests;
 
 fn invalid(status: abi::Status) -> Failure { Failure::new(status, "CMVS_RS_ABI", "invalid ABI request or state") }
 fn failed(message: impl Into<String>) -> Failure { Failure::new(abi::CORE_ERROR, "CMVS_RS_RUNTIME", message.into()) }

@@ -1,5 +1,5 @@
 use crate::{abi, config::Settings, platform::Backend, Command, Failure, Published, Shared, failed, invalid};
-use cmvs_core::{input::KeyBindings, profile::Registry, runner::{Startup, StartupEvent, load_start}};
+use cmvs_core::{input::KeyBindings, profile::{Registry, SelectionError}, runner::{Startup, StartupEvent, load_start}};
 use cmvs_desktop::{encoding::EncodingChoice, font::FontRenderer, game_input::GameInput};
 use shinki_emu_sdk::{native::ServiceContext, runtime::{KeyCode, KeyState, PointerButton, RuntimeEvent}};
 use std::{cell::Cell, path::Path, sync::{Arc, Mutex, atomic::AtomicUsize, mpsc::{Receiver, SyncSender, RecvTimeoutError}}, time::{Duration, Instant}};
@@ -15,7 +15,13 @@ fn upstream(error: Box<dyn std::error::Error>) -> Failure {
 pub fn run(path: &str, settings: Settings, window: abi::WindowState, services: Arc<ServiceContext>, commands: Receiver<Command>, ready: &SyncSender<Result<Arc<Shared>, Failure>>) -> Result<(), Failure> {
     check(&services)?;
     let root = Path::new(path).canonicalize().map_err(|e| failed(e.to_string()))?;
-    let game = Registry::builtin().identify_game(&root, settings.profile.as_deref()).map_err(|e| failed(e.to_string()))?;
+    let game = Registry::builtin().identify_game(&root, settings.profile.as_deref()).map_err(|cause| {
+        match &cause {
+            SelectionError::UnknownGame(_) | SelectionError::UnknownBinary { .. } =>
+                Failure::new(abi::NO_MATCH, "CMVS_RS_UPSTREAM_NO_MATCH", cause.to_string()),
+            _ => failed(cause.to_string()),
+        }
+    })?;
     check(&services)?;
     let script = load_start(&root, &game.files).map_err(upstream)?;
     let encoding = EncodingChoice::parse(settings.encoding.as_deref().unwrap_or("auto")).map_err(|e| failed(e.to_string()))?.resolve(script.text()).map_err(|e| failed(e.to_string()))?;

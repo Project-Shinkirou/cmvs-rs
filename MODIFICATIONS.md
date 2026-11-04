@@ -10,6 +10,8 @@ The desktop library exposes its existing encoding selector, movie-canvas composi
 
 Optional `user-data-dir` is passed directly to upstream `Startup::set_user_data_directory`; the empty default does not redirect saves. No save/key/config paths or formats are changed. Probe checks the PS2A startup format without a title list; upstream profile identification keeps its existing compatibility boundary.
 
+The ABI adapter translates only upstream `SelectionError::UnknownGame` and `SelectionError::UnknownBinary` to `NO_MATCH`, retaining their original messages and rejection checks. I/O, missing-resource and format/decode errors remain failures. A synthetic regression exercises real probe/open rejection, null session ownership, unchanged saves and the distinct missing-resource error path without commercial game data.
+
 C ABI v3 cannot express custom cursor shapes, display enumeration/selection or host aspect/filter policy. Cosmetic cursor shape requests retain the Host default cursor with a one-time diagnostic. Other unavailable operations fail explicitly with UNSUPPORTED. Font selection uses the Host text-input modal and the upstream font-family resolver, never a native adapter-owned window.
 
 Corresponding source is published at https://github.com/Project-Shinkirou/cmvs-rs on branch `shinki`, and included in ShinkiEMU source bundles. The upstream LICENSE-MIT, LICENSE-APACHE and THIRD_PARTY_NOTICES.txt are retained unchanged and accompany the adapter.
