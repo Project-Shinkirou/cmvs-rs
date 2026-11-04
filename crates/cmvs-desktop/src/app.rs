@@ -320,7 +320,7 @@ impl App<'_> {
 
 /// Movies join the same logical device canvas that readback sees, before window
 /// fitting. Videos retain aspect ratio inside the logical game canvas.
-fn movie_canvas(
+pub fn movie_canvas(
     image: &RgbaImage,
     [width, height]: [u32; 2],
     linear: bool,
@@ -754,7 +754,7 @@ impl ApplicationHandler for App<'_> {
     }
 }
 /// Save labels use UTC: the standard library has no local time zone without platform calls.
-fn utc_save_time() -> cmvs_core::runner::SaveTime {
+pub fn utc_save_time() -> cmvs_core::runner::SaveTime {
     let seconds = std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
         .map_or(0, |d| d.as_secs());

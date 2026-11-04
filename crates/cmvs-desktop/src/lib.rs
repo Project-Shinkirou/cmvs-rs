@@ -1,11 +1,13 @@
 //! Optional native window/input adapter. Static scene rendering lives in `scene_render`.
 mod app;
-mod encoding;
+pub mod encoding;
 pub use cmvs_font::{font, font_library};
 mod frame_boundary;
 pub mod game_input;
 pub mod video;
 pub use app::run_cli;
+pub use app::utc_save_time;
+pub use app::movie_canvas;
 use cmvs_core::{
     FormatError,
     cursor::CursorBitmap,

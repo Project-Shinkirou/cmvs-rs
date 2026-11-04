@@ -3,13 +3,13 @@ use crate::TextEncoding;
 use cmvs_core::FormatError;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(crate) enum EncodingChoice {
+pub enum EncodingChoice {
     Auto,
     Explicit(TextEncoding),
 }
 
 impl EncodingChoice {
-    pub(crate) fn parse(name: &str) -> Result<Self, FormatError> {
+    pub fn parse(name: &str) -> Result<Self, FormatError> {
         if name == "auto" {
             Ok(Self::Auto)
         } else {
@@ -19,7 +19,7 @@ impl EncodingChoice {
         }
     }
 
-    pub(crate) fn resolve(self, text: &[u8]) -> Result<TextEncoding, FormatError> {
+    pub fn resolve(self, text: &[u8]) -> Result<TextEncoding, FormatError> {
         match self {
             Self::Auto => detect(text),
             Self::Explicit(encoding) => Ok(encoding),

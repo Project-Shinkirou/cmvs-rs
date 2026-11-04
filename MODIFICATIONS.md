@@ -1,0 +1,15 @@
+# ShinkiEMU adapter modifications
+
+Upstream: https://github.com/Shizuku-in/cmvs-rs
+
+Base commit: b9fed68ba05f80444338331bb3999f14c8f4f976 (main).
+
+The Project-Shinkirou fork adds `crates/shinki-emu-cmvs-rs`, a C ABI v3 host adapter. It runs the upstream `Startup` on a joinable worker, forwards input through the upstream desktop input adapter, uses the upstream CPU/font/movie renderers and native audio backend, and publishes immutable CPU frame leases. Dynamic symbol export is feature-gated; static callers use the Rust-path query.
+
+The desktop library exposes its existing encoding selector, movie-canvas compositor and UTC save-label clock for host reuse. Their implementations, the VM, scene composition, format decoders, profile registry, audio and save algorithms are unchanged.
+
+Optional `user-data-dir` is passed directly to upstream `Startup::set_user_data_directory`; the empty default does not redirect saves. No save/key/config paths or formats are changed. Probe checks the PS2A startup format without a title list; upstream profile identification keeps its existing compatibility boundary.
+
+C ABI v3 cannot express custom cursor shapes, display enumeration/selection or host aspect/filter policy. Cosmetic cursor shape requests retain the Host default cursor with a one-time diagnostic. Other unavailable operations fail explicitly with UNSUPPORTED. Font selection uses the Host text-input modal and the upstream font-family resolver, never a native adapter-owned window.
+
+Corresponding source is published at https://github.com/Project-Shinkirou/cmvs-rs on branch `shinki`, and included in ShinkiEMU source bundles. The upstream LICENSE-MIT, LICENSE-APACHE and THIRD_PARTY_NOTICES.txt are retained unchanged and accompany the adapter.

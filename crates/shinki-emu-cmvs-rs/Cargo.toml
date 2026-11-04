@@ -1,0 +1,28 @@
+[package]
+name = "shinki-emu-cmvs-rs"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version = "1.99"
+publish = false
+build = "build.rs"
+
+[lib]
+crate-type = ["rlib", "cdylib"]
+
+[features]
+default = []
+dynamic-plugin-export = []
+
+[dependencies]
+cmvs-core = { path = "../cmvs-core" }
+cmvs-desktop = { path = "../cmvs-desktop", features = ["audio-output"] }
+cmvs-audio = { path = "../cmvs-audio" }
+winit.workspace = true
+tracing = "0.1"
+roukaku-media-core = { git = "https://github.com/Project-Shinkirou/RoukakuEngine", rev = "374a7a20780153766d9d0256e4cf4d7754fd02f9" }
+shinki-emu-abi = { git = "https://github.com/Project-Shinkirou/ShinkiEMU", rev = "ed97c39ef939512fe565c2a5dbd8605cb7233daa", features = ["diagnostic-bridge"] }
+shinki-emu-sdk = { git = "https://github.com/Project-Shinkirou/ShinkiEMU", rev = "ed97c39ef939512fe565c2a5dbd8605cb7233daa", default-features = false, features = ["runtime"] }
+
+[build-dependencies]
+shinki-emu-build = { git = "https://github.com/Project-Shinkirou/ShinkiEMU", rev = "ed97c39ef939512fe565c2a5dbd8605cb7233daa" }
