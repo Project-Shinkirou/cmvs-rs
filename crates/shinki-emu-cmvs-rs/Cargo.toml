@@ -20,7 +20,7 @@ cmvs-desktop = { path = "../cmvs-desktop", features = ["audio-output"] }
 cmvs-audio = { path = "../cmvs-audio" }
 winit.workspace = true
 tracing = "0.1"
-roukaku-media-core = { git = "https://github.com/Project-Shinkirou/RoukakuEngine", rev = "c8f94895ab8281c33a4c1b0a4d25afd5eeaca224" }
+roukaku-media-core = { git = "https://github.com/Project-Shinkirou/RoukakuEngine", rev = "794891a13f4daae32046871cba5fa4ca3e3b87db" }
 shinki-emu-abi = { git = "https://github.com/Project-Shinkirou/ShinkiEMU", rev = "ed97c39ef939512fe565c2a5dbd8605cb7233daa", features = ["diagnostic-bridge"] }
 shinki-emu-sdk = { git = "https://github.com/Project-Shinkirou/ShinkiEMU", rev = "ed97c39ef939512fe565c2a5dbd8605cb7233daa", default-features = false, features = ["runtime"] }
 

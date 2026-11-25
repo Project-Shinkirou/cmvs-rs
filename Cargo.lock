@@ -2332,9 +2332,9 @@ dependencies = [
 [[package]]
 name = "roukaku-byte-source"
 version = "0.1.0"
-source = "git+https://github.com/Project-Shinkirou/RoukakuEngine?rev=c8f94895ab8281c33a4c1b0a4d25afd5eeaca224#c8f94895ab8281c33a4c1b0a4d25afd5eeaca224"
+source = "git+https://github.com/Project-Shinkirou/RoukakuEngine?rev=794891a13f4daae32046871cba5fa4ca3e3b87db#794891a13f4daae32046871cba5fa4ca3e3b87db"
 dependencies = [
- "roukaku-core 0.1.0 (git+https://github.com/Project-Shinkirou/RoukakuEngine?rev=c8f94895ab8281c33a4c1b0a4d25afd5eeaca224)",
+ "roukaku-core 0.1.0 (git+https://github.com/Project-Shinkirou/RoukakuEngine?rev=794891a13f4daae32046871cba5fa4ca3e3b87db)",
  "schemars",
  "serde",
  "sha2",
@@ -2361,12 +2361,12 @@ dependencies = [
 [[package]]
 name = "roukaku-core"
 version = "0.1.0"
-source = "git+https://github.com/Project-Shinkirou/RoukakuEngine?rev=c8f94895ab8281c33a4c1b0a4d25afd5eeaca224#c8f94895ab8281c33a4c1b0a4d25afd5eeaca224"
+source = "git+https://github.com/Project-Shinkirou/RoukakuEngine?rev=794891a13f4daae32046871cba5fa4ca3e3b87db#794891a13f4daae32046871cba5fa4ca3e3b87db"
 dependencies = [
  "blake3",
  "hex",
  "miette",
- "roukaku-property-derive 0.1.0 (git+https://github.com/Project-Shinkirou/RoukakuEngine?rev=c8f94895ab8281c33a4c1b0a4d25afd5eeaca224)",
+ "roukaku-property-derive 0.1.0 (git+https://github.com/Project-Shinkirou/RoukakuEngine?rev=794891a13f4daae32046871cba5fa4ca3e3b87db)",
  "schemars",
  "serde",
  "serde_json",
@@ -2392,11 +2392,11 @@ dependencies = [
 [[package]]
 name = "roukaku-media-core"
 version = "0.1.0"
-source = "git+https://github.com/Project-Shinkirou/RoukakuEngine?rev=c8f94895ab8281c33a4c1b0a4d25afd5eeaca224#c8f94895ab8281c33a4c1b0a4d25afd5eeaca224"
+source = "git+https://github.com/Project-Shinkirou/RoukakuEngine?rev=794891a13f4daae32046871cba5fa4ca3e3b87db#794891a13f4daae32046871cba5fa4ca3e3b87db"
 dependencies = [
  "rayon",
- "roukaku-byte-source 0.1.0 (git+https://github.com/Project-Shinkirou/RoukakuEngine?rev=c8f94895ab8281c33a4c1b0a4d25afd5eeaca224)",
- "roukaku-core 0.1.0 (git+https://github.com/Project-Shinkirou/RoukakuEngine?rev=c8f94895ab8281c33a4c1b0a4d25afd5eeaca224)",
+ "roukaku-byte-source 0.1.0 (git+https://github.com/Project-Shinkirou/RoukakuEngine?rev=794891a13f4daae32046871cba5fa4ca3e3b87db)",
+ "roukaku-core 0.1.0 (git+https://github.com/Project-Shinkirou/RoukakuEngine?rev=794891a13f4daae32046871cba5fa4ca3e3b87db)",
  "schemars",
  "serde",
  "thiserror 2.0.21",
@@ -2416,7 +2416,7 @@ dependencies = [
 [[package]]
 name = "roukaku-property-derive"
 version = "0.1.0"
-source = "git+https://github.com/Project-Shinkirou/RoukakuEngine?rev=c8f94895ab8281c33a4c1b0a4d25afd5eeaca224#c8f94895ab8281c33a4c1b0a4d25afd5eeaca224"
+source = "git+https://github.com/Project-Shinkirou/RoukakuEngine?rev=794891a13f4daae32046871cba5fa4ca3e3b87db#794891a13f4daae32046871cba5fa4ca3e3b87db"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -2653,7 +2653,7 @@ dependencies = [
  "cmvs-audio",
  "cmvs-core",
  "cmvs-desktop",
- "roukaku-media-core 0.1.0 (git+https://github.com/Project-Shinkirou/RoukakuEngine?rev=c8f94895ab8281c33a4c1b0a4d25afd5eeaca224)",
+ "roukaku-media-core 0.1.0 (git+https://github.com/Project-Shinkirou/RoukakuEngine?rev=794891a13f4daae32046871cba5fa4ca3e3b87db)",
  "shinki-emu-abi",
  "shinki-emu-build",
  "shinki-emu-sdk",
