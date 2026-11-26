@@ -188,10 +188,10 @@ impl Registry {
             None
         } else {
             self.games.iter().find(|g| {
-                evidence
-                    .start_script
-                    .as_ref()
-                    .is_none_or(|f| f.sha256 == g.start_script.sha256)
+                let start_matches = evidence.start_script.as_ref().is_none_or(|f| {
+                    g.start_scripts.iter().any(|start| f.sha256 == start.sha256)
+                });
+                start_matches
                     && evidence
                         .script_archive
                         .as_ref()

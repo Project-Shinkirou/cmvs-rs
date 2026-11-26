@@ -825,6 +825,92 @@ fn selection_needs_data_evidence_and_confirms_every_present_executable() {
     );
 }
 
+#[test]
+fn startup_variants_keep_one_identity_and_require_exact_data() {
+    let registry = Registry::builtin();
+    let evidence = |start: Option<[u8; 32]>| Evidence {
+        start_script: start.map(|sha256| FileEvidence {
+            path: "data/pack/start.ps3".into(),
+            sha256,
+        }),
+        script_archive: Some(FileEvidence {
+            path: "data/pack/script.cpz".into(),
+            sha256: parse_hex("92b367e8c3d2791f1dd2ca8426581974fbb640d2766f2e82ab12383d2f5359e4")
+                .unwrap(),
+        }),
+        executables: vec![
+            FileEvidence {
+                path: "cmvs32.exe".into(),
+                sha256: parse_hex("8b09e6b23e0eeaecccf6a584cb94720d239c00f177ed02036ab8845120d99197")
+                    .unwrap(),
+            },
+            FileEvidence {
+                path: "cmvs64.exe".into(),
+                sha256: parse_hex("dc74d2001387ae1aefbdc4204216de5ebb9d3896009280720c4e7a91b42d84f5")
+                    .unwrap(),
+            },
+        ],
+    };
+    let archive_only = registry.select(None, &evidence(None)).unwrap();
+    for hash in [
+        "c338313949a803e834acf0d746c93f09c4d41f558af8fb6c13ab1ee55aff2bd0",
+        "14a5f200dc0c8dfc00cbc1c3293d09849fd4da060ecdc1d6cbced031691a4986",
+    ] {
+        let mut input = evidence(Some(parse_hex(hash).unwrap()));
+        let selection = registry.select(None, &input).unwrap();
+        assert_eq!(selection.basis, SelectionBasis::DataAndBinary);
+        assert_eq!(selection.record, archive_only.record);
+        assert_eq!(selection.profile.id, "cmvs-20160201");
+        let record = selection.record.unwrap();
+        assert_eq!(record.game, "amatsutsumi");
+        assert_eq!(record.game_id, 0x1780_0016);
+        assert_eq!(record.skip_auto_resume, Some(2198));
+
+        input.executables[1].sha256[0] ^= 1;
+        assert!(matches!(
+            registry.select(None, &input),
+            Err(SelectionError::UnknownBinary { .. })
+        ));
+        input.executables[1].sha256[0] ^= 1;
+        input.script_archive.as_mut().unwrap().sha256[0] ^= 1;
+        assert!(matches!(
+            registry.select(None, &input),
+            Err(SelectionError::UnknownGame(_))
+        ));
+        input.script_archive.as_mut().unwrap().sha256[0] ^= 1;
+        input.start_script.as_mut().unwrap().sha256[0] ^= 1;
+        assert!(matches!(
+            registry.select(None, &input),
+            Err(SelectionError::UnknownGame(_))
+        ));
+    }
+}
+
+#[test]
+fn startup_variants_reject_ambiguous_registry_data() {
+    let root = build("synthetic-root", None, &[0, 1], 1).to_text();
+    let derived = build("synthetic-derived", Some("synthetic-root"), &[0, 1], 3).to_text();
+    let original = games(&[7; 32], &[8; 32], &[3; 32]);
+    let extra = format!("start data/pack/start.ps3 sha256={}\n", to_hex(&[9; 32]));
+    let records = original.replace("archive ", &format!("{extra}archive "));
+    assert!(Registry::parse(&[&root, &derived], &records).is_ok());
+
+    // Neither a variant hash nor an archive may identify a second save identity.
+    for (start, archive) in [(9, 10), (10, 8)] {
+        let other =
+            games(&[start; 32], &[archive; 32], &[3; 32]).replace("game synthetic", "game other");
+        assert!(Registry::parse(&[&root, &derived], &format!("{records}{other}")).is_err());
+    }
+    let repeated = records.replace("archive ", &format!("{extra}archive "));
+    assert!(Registry::parse(&[&root, &derived], &repeated).is_err());
+    let missing_start = original
+        .lines()
+        .filter(|line| !line.starts_with("start "))
+        .collect::<Vec<_>>()
+        .join("\n");
+    assert!(Registry::parse(&[&root, &derived], &missing_start).is_err());
+}
+
 /// A machine stopped at the script's first system command, and that command's PC.
 fn pending_machine(program: &cmvs_rs::ps3::Script) -> (Machine<'_>, usize) {
     let mut vm = Machine::new(program).unwrap();
