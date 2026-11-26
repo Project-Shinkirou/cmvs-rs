@@ -1,5 +1,5 @@
 use crate::{abi, config::Settings, platform::Backend, Command, Failure, Published, Shared, failed, invalid};
-use cmvs_core::{input::KeyBindings, profile::{Registry, SelectionError}, runner::{Startup, StartupEvent, load_start}};
+use cmvs_core::{FormatError, input::KeyBindings, profile::{Registry, SelectionError}, raster::RgbaImage, runner::{Startup, StartupEvent, load_start}};
 use cmvs_desktop::{encoding::EncodingChoice, font::FontRenderer, game_input::GameInput};
 use shinki_emu_sdk::{native::ServiceContext, runtime::{KeyCode, KeyState, PointerButton, RuntimeEvent}};
 use std::{cell::Cell, path::Path, sync::{Arc, Mutex, atomic::AtomicUsize, mpsc::{Receiver, SyncSender, RecvTimeoutError}}, time::{Duration, Instant}};
@@ -52,7 +52,7 @@ pub fn run(path: &str, settings: Settings, window: abi::WindowState, services: A
     let canvas = startup.screen_size();
     let extent = abi::Extent { width: canvas[0], height: canvas[1] };
     let info = abi::SurfaceInfo { kind: abi::SURFACE_CPU, pixel_format: abi::PIXEL_RGBA8, color: abi::COLOR_SRGB,
-        alpha: abi::ALPHA_STRAIGHT, rows: abi::ROWS_TOP_DOWN, logical: extent, raster: extent, stride: u64::from(canvas[0]) * 4 };
+        alpha: abi::ALPHA_OPAQUE, rows: abi::ROWS_TOP_DOWN, logical: extent, raster: extent, stride: u64::from(canvas[0]) * 4 };
     info.validate().map_err(invalid)?;
     let geometry = roukaku_media_core::Extent2D { width: canvas[0], height: canvas[1] };
     let shared = Arc::new(Shared {
@@ -85,6 +85,43 @@ pub fn run(path: &str, settings: Settings, window: abi::WindowState, services: A
     }
     result
 }
+fn complete_movie_canvas(image: &RgbaImage, [width, height]: [u32; 2]) -> Result<RgbaImage, FormatError> {
+    if [image.width(), image.height()] != [width, height] {
+        return cmvs_desktop::movie_canvas(image, [width, height], false);
+    }
+    // Desktop composites exact-size CMV8 frames over black at presentation.
+    // Produce the same complete canvas here; the ABI host does not blend layers.
+    let mut pixels = Vec::with_capacity(image.pixels().len());
+    for &[r, g, b, a] in image.pixels().as_chunks::<4>().0 {
+        if a == 255 {
+            pixels.extend_from_slice(&[r, g, b, a]);
+        } else {
+            let over_black = |c: u8| ((u16::from(c) * u16::from(a) + 127) / 255) as u8;
+            pixels.extend_from_slice(&[over_black(r), over_black(g), over_black(b), 255]);
+        }
+    }
+    RgbaImage::new(width, height, pixels)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn complete_movie_canvas_flattens_alpha_before_presentation() {
+        let pixels = [200, 100, 40, 128, 1, 2, 3, 0, 4, 5, 6, 255];
+        let video = RgbaImage::new(3, 1, pixels.to_vec()).unwrap();
+        let expected = [[100, 50, 20, 255], [0, 0, 0, 255], [4, 5, 6, 255]];
+        let exact = complete_movie_canvas(&video, [3, 1]).unwrap();
+        assert_eq!(exact.pixels(), expected.as_flattened());
+
+        let resized = complete_movie_canvas(&video, [6, 2]).unwrap();
+        let row = [expected[0], expected[0], expected[1], expected[1], expected[2], expected[2]];
+        assert_eq!(resized.pixels(), row.as_flattened().repeat(2));
+        assert_eq!(video.pixels(), pixels);
+    }
+}
+
 fn pump(startup: &mut Startup<'_>, backend: &mut Backend, input: &mut GameInput, bindings: &KeyBindings,
     audio: &cmvs_audio::HostAudioControl, commands: &Receiver<Command>, mut suspended: bool) -> Result<(), Failure> {
     let shared = backend.shared.clone();
@@ -175,8 +212,7 @@ fn pump(startup: &mut Startup<'_>, backend: &mut Backend, input: &mut GameInput,
         startup.advance_decoded_frame(delta).map_err(upstream)?;
         if yielded {
             let image = if let Some(image) = startup.movie_frame() {
-                // Use the upstream desktop movie-canvas compositor, including its scaling policy.
-                cmvs_desktop::movie_canvas(image, canvas, false).map_err(|e| failed(e.to_string()))?
+                complete_movie_canvas(image, canvas).map_err(|e| failed(e.to_string()))?
             } else if let Some(font) = &mut backend.font {
                 font.render(startup.scene(), startup.camera(), startup.messages()).map_err(|e| failed(e.to_string()))?
             } else { startup.render_frame().map_err(|e| failed(e.to_string()))? };
