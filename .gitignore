@@ -1,4 +1,5 @@
 /target/
+/.work/
 /local/
 __pycache__/
 *.py[cod]

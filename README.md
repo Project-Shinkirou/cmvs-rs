@@ -2,6 +2,12 @@
 
 用 **Rust** 研究并重实现 Purple SOFTWARE 的 CMVS 引擎。
 
+## ShinkiEMU 核心 CI
+
+CI 使用仓库自己的锁文件，按 `dynamic-plugin-export` 构建并测试 `shinki-emu-cmvs-rs` 适配器，覆盖 Windows x64、Linux x64 和两种 macOS 架构。独立应用的移动端支持不等于 ShinkiEMU 适配器支持。
+
+需要暂存某个目标的独立核心包时，手动运行 **ShinkiEMU core CI**，选择目标并填写已审核、由 Git 跟踪的归属 JSON 路径。工作流不分配发布序号，也不在公开仓库上传二进制产物。
+
 ## 演示
 
 <table>

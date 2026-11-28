@@ -1,0 +1,2 @@
+[env]
+SHINKI_EMU_WORK_ROOT = { value = ".work", relative = true }
