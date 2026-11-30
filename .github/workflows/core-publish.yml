@@ -2,7 +2,7 @@ name: Publish ShinkiEMU standalone core
 
 on:
   push:
-    tags: ['core-*']
+    tags: ['*-shinki-*']
 
 permissions:
   contents: read
@@ -12,7 +12,7 @@ jobs:
     if: >-
       github.repository == 'Project-Shinkirou/cmvs-rs' &&
       github.event_name == 'push' && github.event.created && !github.event.deleted &&
-      startsWith(github.ref, 'refs/tags/core-')
+      github.ref_type == 'tag'
     runs-on: ubuntu-24.04
     env:
       CORE_ATTRIBUTION: .shinki/release-attribution.json
@@ -63,9 +63,9 @@ jobs:
     permissions:
       contents: write
       actions: read
-    uses: Project-Shinkirou/ShinkiEMU-CoreKit/.github/workflows/core-publish.yml@31f11bc0322af82a0faaff471d6d33a83bfe6404
+    uses: Project-Shinkirou/ShinkiEMU-CoreKit/.github/workflows/core-publish.yml@25fd3325c0e7cc9dfc22ae552e3af7346c6f253e
     with:
-      corekit-rev: 31f11bc0322af82a0faaff471d6d33a83bfe6404
+      corekit-rev: 25fd3325c0e7cc9dfc22ae552e3af7346c6f253e
       plugin-id: cmvs-rs
       targets: ${{ needs.preflight.outputs.targets }}
       attribution: ${{ needs.preflight.outputs.attribution }}
