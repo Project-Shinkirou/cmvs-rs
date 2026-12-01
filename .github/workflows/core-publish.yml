@@ -63,9 +63,9 @@ jobs:
     permissions:
       contents: write
       actions: read
-    uses: Project-Shinkirou/ShinkiEMU-CoreKit/.github/workflows/core-publish.yml@25fd3325c0e7cc9dfc22ae552e3af7346c6f253e
+    uses: Project-Shinkirou/ShinkiEMU-CoreKit/.github/workflows/core-publish.yml@7e102fa5db81be09e2eb8244eb6a1ddccaea7625
     with:
-      corekit-rev: 25fd3325c0e7cc9dfc22ae552e3af7346c6f253e
+      corekit-rev: 7e102fa5db81be09e2eb8244eb6a1ddccaea7625
       plugin-id: cmvs-rs
       targets: ${{ needs.preflight.outputs.targets }}
       attribution: ${{ needs.preflight.outputs.attribution }}
