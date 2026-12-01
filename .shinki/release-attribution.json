@@ -1,0 +1,10 @@
+{
+  "adapter_branch": "shinki",
+  "release_sequence": 2,
+  "upstream_identity": {
+    "repo": "https://github.com/Shizuku-in/cmvs-rs",
+    "ref_kind": "branch",
+    "ref_name": "main",
+    "commit": "b9fed68ba05f80444338331bb3999f14c8f4f976"
+  }
+}
