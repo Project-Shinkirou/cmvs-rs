@@ -39,6 +39,12 @@ jobs:
             echo '::error::The tagged commit must track a release-owner-reviewed .shinki/release-attribution.json'
             exit 1
           fi
+          sequence=$(jq -er 'select(.adapter_branch == "shinki") | .release_sequence |
+            select(type == "number" and . > 0 and . <= 9007199254740991 and floor == .)' "$CORE_ATTRIBUTION")
+          if [[ "$GITHUB_REF_NAME" != "0.1.0-shinki-$sequence" ]]; then
+            echo "::error::Expected tag 0.1.0-shinki-$sequence for the tracked release identity"
+            exit 1
+          fi
           printf 'attribution=%s\ntargets=%s\n' "$CORE_ATTRIBUTION" "$CORE_TARGETS" >> "$GITHUB_OUTPUT"
 
   stage:
@@ -47,9 +53,9 @@ jobs:
       fail-fast: false
       matrix:
         target: ${{ fromJSON(needs.preflight.outputs.targets) }}
-    uses: Project-Shinkirou/ShinkiEMU-CoreKit/.github/workflows/core-ci.yml@fbdd0aeb124eb1e5fa8c5f07929fe77464a35961
+    uses: Project-Shinkirou/ShinkiEMU-CoreKit/.github/workflows/core-ci.yml@3b1d6e97dcfae94a6fa7b2991014cf89ea9059e9
     with:
-      corekit-rev: fbdd0aeb124eb1e5fa8c5f07929fe77464a35961
+      corekit-rev: 3b1d6e97dcfae94a6fa7b2991014cf89ea9059e9
       runner: ${{ matrix.target == 'x86_64-pc-windows-msvc' && 'windows-2022' || matrix.target == 'aarch64-apple-darwin' && 'macos-15' || matrix.target == 'x86_64-apple-darwin' && 'macos-15-intel' || 'ubuntu-24.04' }}
       target: ${{ matrix.target }}
       mode: standalone
@@ -63,9 +69,9 @@ jobs:
     permissions:
       contents: write
       actions: read
-    uses: Project-Shinkirou/ShinkiEMU-CoreKit/.github/workflows/core-publish.yml@7e102fa5db81be09e2eb8244eb6a1ddccaea7625
+    uses: Project-Shinkirou/ShinkiEMU-CoreKit/.github/workflows/core-publish.yml@3b1d6e97dcfae94a6fa7b2991014cf89ea9059e9
     with:
-      corekit-rev: 7e102fa5db81be09e2eb8244eb6a1ddccaea7625
+      corekit-rev: 3b1d6e97dcfae94a6fa7b2991014cf89ea9059e9
       plugin-id: cmvs-rs
       targets: ${{ needs.preflight.outputs.targets }}
       attribution: ${{ needs.preflight.outputs.attribution }}

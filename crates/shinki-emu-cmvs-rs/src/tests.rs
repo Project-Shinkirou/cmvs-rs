@@ -4,6 +4,47 @@ unsafe extern "C" fn emit(_: *mut c_void, _: *const abi::LogRecord) {}
 unsafe extern "C" fn flush(_: *mut c_void) {}
 unsafe extern "C" fn not_cancelled(_: *mut c_void, _: u64) -> u32 { 0 }
 
+#[test]
+fn runtime_manifest_matches_native_descriptor() {
+    let mut api = std::ptr::null();
+    assert_eq!(
+        unsafe { shinki_emu_query(abi::ABI_VERSION, &mut api) },
+        abi::OK
+    );
+    let api = unsafe { api.as_ref() }.unwrap();
+    let mut error = abi::Error::default();
+    let diagnostics = abi::Diagnostics {
+        header: abi::Header::of::<abi::Diagnostics>(),
+        context: std::ptr::null_mut(),
+        emit: Some(emit),
+        flush: Some(flush),
+    };
+    assert_eq!(
+        unsafe { api.initialize.unwrap()(&diagnostics, &mut error) },
+        abi::OK
+    );
+    let mut descriptor = std::mem::MaybeUninit::uninit();
+    assert_eq!(
+        unsafe { api.describe.unwrap()(descriptor.as_mut_ptr(), &mut error) },
+        abi::OK
+    );
+    let descriptor = unsafe { descriptor.assume_init() };
+    unsafe { descriptor.validate() }.unwrap();
+    let runtime: serde_json::Value =
+        serde_json::from_str(include_str!("../../../.shinki/runtime.json")).unwrap();
+    assert_eq!(
+        runtime["display_name"],
+        unsafe { descriptor.display_name.text(128) }.unwrap()
+    );
+    assert_eq!(
+        runtime["implementations"],
+        serde_json::json!([{
+            "plugin_id": unsafe { descriptor.plugin_id.text(128) }.unwrap(),
+            "family_id": unsafe { descriptor.family_id.text(128) }.unwrap(),
+        }])
+    );
+}
+
 struct Fixture(std::path::PathBuf);
 impl Drop for Fixture {
     fn drop(&mut self) { let _ = std::fs::remove_dir_all(&self.0); }

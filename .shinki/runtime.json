@@ -1,0 +1,10 @@
+{
+  "display_name": "cmvs-rs",
+  "android_context": "optional",
+  "implementations": [
+    {
+      "plugin_id": "cmvs-rs",
+      "family_id": "cmvs"
+    }
+  ]
+}

@@ -3199,6 +3199,7 @@ dependencies = [
  "cmvs-core",
  "cmvs-desktop",
  "roukaku-media-core",
+ "serde_json",
  "shinki-emu-abi",
  "shinki-emu-build",
  "shinki-emu-sdk",
