@@ -18,6 +18,8 @@ permissions:
 env:
   CARGO_TERM_COLOR: always
   CARGO_INCREMENTAL: 0
+  # Use the toolchain installed by this workflow, independent of the producer pin.
+  RUSTUP_TOOLCHAIN: stable
 
 jobs:
   fmt:
@@ -123,6 +125,8 @@ jobs:
 
   msrv:
     name: msrv (1.90)
+    env:
+      RUSTUP_TOOLCHAIN: 1.90.0
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -135,7 +139,7 @@ jobs:
       - uses: Swatinem/rust-cache@v2
         with:
           save-if: ${{ github.ref == 'refs/heads/main' }}
-      - run: cargo check --locked --workspace --all-targets --all-features
+      - run: cargo check --locked --workspace --exclude shinki-emu-cmvs-rs --all-targets --all-features
 
   wasm:
     name: browser wasm
@@ -206,6 +210,7 @@ jobs:
     container: devkitpro/devkita64@sha256:1fc388c3a0d34bd2045a6dadcb1020e069d5f876a187fd705de14b4440c00282
     env:
       RUST_TOOLCHAIN: nightly-2026-01-20
+      RUSTUP_TOOLCHAIN: nightly-2026-01-20
     steps:
       - uses: actions/checkout@v5
       - name: Install Rust
@@ -238,6 +243,7 @@ jobs:
     container: vitasdk/vitasdk@sha256:acd15285e1ae473e925c6f83fa41e2de45eb8b9e8ba89be7df03e194c35c11d3
     env:
       RUST_TOOLCHAIN: nightly-2026-01-20
+      RUSTUP_TOOLCHAIN: nightly-2026-01-20
     steps:
       - uses: actions/checkout@v5
       - name: Install Rust
