@@ -245,32 +245,6 @@ fn complete_movie_canvas(
     RgbaImage::new(width, height, pixels)
 }
 
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn complete_movie_canvas_flattens_alpha_before_presentation() {
-        let pixels = [200, 100, 40, 128, 1, 2, 3, 0, 4, 5, 6, 255];
-        let video = RgbaImage::new(3, 1, pixels.to_vec()).unwrap();
-        let expected = [[100, 50, 20, 255], [0, 0, 0, 255], [4, 5, 6, 255]];
-        let exact = complete_movie_canvas(&video, [3, 1]).unwrap();
-        assert_eq!(exact.pixels(), expected.as_flattened());
-
-        let resized = complete_movie_canvas(&video, [6, 2]).unwrap();
-        let row = [
-            expected[0],
-            expected[0],
-            expected[1],
-            expected[1],
-            expected[2],
-            expected[2],
-        ];
-        assert_eq!(resized.pixels(), row.as_flattened().repeat(2));
-        assert_eq!(video.pixels(), pixels);
-    }
-}
-
 fn pump(
     startup: &mut Runtime,
     backend: &mut Backend,
@@ -485,5 +459,31 @@ fn key(code: KeyCode) -> Option<winit::keyboard::KeyCode> {
         Numpad0=>Numpad0, Numpad1=>Numpad1, Numpad2=>Numpad2, Numpad3=>Numpad3, Numpad4=>Numpad4, Numpad5=>Numpad5, Numpad6=>Numpad6, Numpad7=>Numpad7, Numpad8=>Numpad8, Numpad9=>Numpad9,
         NumpadEnter=>NumpadEnter, NumpadAdd=>NumpadAdd, NumpadSubtract=>NumpadSubtract, NumpadMultiply=>NumpadMultiply, NumpadDivide=>NumpadDivide,
         Minus=>Minus, Equals=>Equal, Comma=>Comma, Period=>Period, Slash=>Slash, Semicolon=>Semicolon, Apostrophe=>Quote, BracketLeft=>BracketLeft, BracketRight=>BracketRight, Backslash=>Backslash, Grave=>Backquote,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn complete_movie_canvas_flattens_alpha_before_presentation() {
+        let pixels = [200, 100, 40, 128, 1, 2, 3, 0, 4, 5, 6, 255];
+        let video = RgbaImage::new(3, 1, pixels.to_vec()).unwrap();
+        let expected = [[100, 50, 20, 255], [0, 0, 0, 255], [4, 5, 6, 255]];
+        let exact = complete_movie_canvas(&video, [3, 1]).unwrap();
+        assert_eq!(exact.pixels(), expected.as_flattened());
+
+        let resized = complete_movie_canvas(&video, [6, 2]).unwrap();
+        let row = [
+            expected[0],
+            expected[0],
+            expected[1],
+            expected[1],
+            expected[2],
+            expected[2],
+        ];
+        assert_eq!(resized.pixels(), row.as_flattened().repeat(2));
+        assert_eq!(video.pixels(), pixels);
     }
 }
