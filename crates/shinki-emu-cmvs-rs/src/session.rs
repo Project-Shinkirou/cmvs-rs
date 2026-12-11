@@ -10,7 +10,7 @@ use cmvs_core::{
         FrameBudget, FrameDriver, FrameOutcome, Runtime, RuntimeEvent as CmvsEvent, SaveStorage,
     },
 };
-use cmvs_desktop::{font::FontRenderer, game_input::GameInput};
+use cmvs_desktop::game_input::GameInput;
 use cmvs_host::{EncodingPolicy, GameBootstrap, KeyBindingPolicy, SessionConfig};
 use shinki_emu_sdk::{
     native::ServiceContext,
@@ -70,9 +70,7 @@ pub fn run(
         .canonicalize()
         .map_err(|e| failed(e.to_string()))?;
     let policy = match settings.encoding.as_deref().unwrap_or("auto") {
-        "auto" => EncodingPolicy::AutoStrict(
-            "cannot reliably detect startup text encoding; select an explicit encoding",
-        ),
+        "auto" => EncodingPolicy::AutoDefaultShiftJis,
         name => EncodingPolicy::Explicit(
             cmvs_desktop::text_codec::parse(name).map_err(|e| failed(e.to_string()))?,
         ),
@@ -86,14 +84,8 @@ pub fn run(
     .map_err(upstream)?;
     let encoding = bootstrap.encoding;
     check(&services)?;
-    let font = settings
-        .font
-        .as_ref()
-        .map(|path| {
-            FontRenderer::read(path, settings.font_face)
-                .map(|font| font.with_text_encoding(encoding))
-        })
-        .transpose()
+    tracing::debug!(?encoding, "CMVS text encoding preflight resolved");
+    let font = crate::font::load(settings.font.as_deref(), settings.font_face, encoding)
         .map_err(upstream)?;
     let saves = settings
         .user

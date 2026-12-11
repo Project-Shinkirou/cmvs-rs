@@ -25,8 +25,8 @@ static SCHEMA: LazyLock<Schema> = LazyLock::new(|| {
     Schema { fields: vec![
         encoding,
         field("profile", "Upstream engine profile (empty: detect)", "", abi::VALUE_STRING, 0),
-        field("font", "OpenType font (upstream text renderer)", "", abi::VALUE_STRING, abi::CONFIG_FLAG_FILE_PATH),
-        field("font-face", "Font collection face index", "", abi::VALUE_INTEGER, 0),
+        field("font", "OpenType font (empty: system default)", "", abi::VALUE_STRING, abi::CONFIG_FLAG_FILE_PATH),
+        field("font-face", "Font collection face index (manual font)", "", abi::VALUE_INTEGER, 0),
         field("user-data-dir", "Upstream user data directory (optional, outside game)", "", abi::VALUE_STRING, abi::CONFIG_FLAG_DIRECTORY_PATH),
         field("block-unreviewed", "Block unreviewed commands", "", abi::VALUE_BOOL, 0),
         field("block-presumed", "Block presumed commands", "", abi::VALUE_BOOL, 0),

@@ -3400,6 +3400,7 @@ dependencies = [
  "cmvs-core",
  "cmvs-desktop",
  "cmvs-host",
+ "cmvs-native",
  "roukaku-media-core",
  "serde_json",
  "shinki-emu-abi",

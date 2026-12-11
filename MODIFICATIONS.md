@@ -8,6 +8,8 @@ The Project-Shinkirou fork adds `crates/shinki-emu-cmvs-rs`, a C ABI v3 host ada
 
 The adapter uses upstream host bootstrap, cooperative frame driving and CPU frame composition, including deferred screenshot capture. It leaves profile identification and Amatsutsumi 1.03 recognition to upstream.
 
+With `encoding=auto`, upstream checks `encoding.txt`, then `conversion.json`, then bounded script detection. Inconclusive detection uses Shift-JIS. An explicit encoding bypasses this preflight. An empty `font` selects an installed CJK font from known system font files, with Simplified Chinese priority for GBK and Japanese priority for Shift-JIS and UTF-8. A configured font path and collection index override selection. Systems without a supported default emit a warning and retain the fontless path.
+
 Optional `user-data-dir` selects upstream `SaveStorage::UserDirectory`; the empty default selects read-only storage. The ABI probe checks the PS2A startup format without a title list.
 
 The ABI adapter translates only upstream `SelectionError::UnknownGame` and `SelectionError::UnknownBinary` to `NO_MATCH`, retaining their original messages and rejection checks. I/O, missing-resource and format/decode errors remain failures. A synthetic regression exercises real probe/open rejection, null session ownership, unchanged saves and the distinct missing-resource error path without commercial game data.

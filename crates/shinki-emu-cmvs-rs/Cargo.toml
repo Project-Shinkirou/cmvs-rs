@@ -17,6 +17,7 @@ dynamic-plugin-export = []
 [dependencies]
 cmvs-core = { path = "../cmvs-core" }
 cmvs-desktop = { path = "../cmvs-desktop", features = ["audio-output"] }
+cmvs-native = { workspace = true, default-features = true }
 cmvs-host = { workspace = true, features = ["std-fs"] }
 cmvs-audio = { path = "../cmvs-audio" }
 winit.workspace = true

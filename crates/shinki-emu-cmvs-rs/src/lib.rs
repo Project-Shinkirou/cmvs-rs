@@ -3,6 +3,7 @@ use shinki_emu_abi as abi;
 use shinki_emu_sdk::{native::{NativeFailure as Failure, ServiceContext}, runtime::RuntimeEvent};
 use std::{ffi::c_void, path::Path, sync::{Arc, Mutex, atomic::{AtomicBool, AtomicU64, AtomicUsize, Ordering}, mpsc::{SyncSender, sync_channel, RecvTimeoutError}}, thread::JoinHandle, time::Duration};
 mod config;
+mod font;
 mod platform;
 mod session;
 #[cfg(test)]
