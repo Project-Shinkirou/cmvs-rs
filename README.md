@@ -4,6 +4,10 @@
 
 用 **Rust** 重实现 Purple SOFTWARE 的 CMVS/CVNS 引擎。
 
+## ShinkiEMU 核心 CI
+
+独立核心使用仓库的锁文件和 `dynamic-plugin-export` 功能构建，CI 覆盖 Windows x64、Linux x64 和两种 macOS 架构。手动暂存核心包时，在 **ShinkiEMU core CI** 中选择目标，并提供 Git 跟踪的归属 JSON 路径。
+
 ## 演示
 
 <table>
