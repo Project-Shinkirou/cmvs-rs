@@ -41,8 +41,16 @@ jobs:
           fi
           sequence=$(jq -er 'select(.adapter_branch == "shinki") | .release_sequence |
             select(type == "number" and . > 0 and . <= 9007199254740991 and floor == .)' "$CORE_ATTRIBUTION")
-          if [[ "$GITHUB_REF_NAME" != "0.1.0-shinki-$sequence" ]]; then
-            echo "::error::Expected tag 0.1.0-shinki-$sequence for the tracked release identity"
+          tag=$(jq -er '.upstream_identity | select(.ref_kind == "tag") |
+            .ref_name | select(type == "string")' "$CORE_ATTRIBUTION")
+          version=${tag#v}
+          if [[ ! "$version" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-[0-9A-Za-z-]+(\.[0-9A-Za-z-]+)*)?$ ]]; then
+            printf '::error::Upstream ref must be a version tag, got %s\n' "$tag"
+            exit 1
+          fi
+          expected_tag="$version-shinki-$sequence"
+          if [[ "$GITHUB_REF_NAME" != "$expected_tag" ]]; then
+            printf '::error::Expected tag %s for the tracked release identity\n' "$expected_tag"
             exit 1
           fi
           printf 'attribution=%s\ntargets=%s\n' "$CORE_ATTRIBUTION" "$CORE_TARGETS" >> "$GITHUB_OUTPUT"

@@ -4,6 +4,8 @@ Upstream: https://github.com/Shizuku-in/cmvs-rs
 
 Base commit: 4f893928b0147a3424cccb299d87a56bfbf47a32 (v0.2.2).
 
+Standalone release tags use `<upstream-version>-shinki-<patch-number>`. The version comes from the upstream tag without a leading `v`, and the patch number comes from `.shinki/release-attribution.json`.
+
 The Project-Shinkirou fork adds `crates/shinki-emu-cmvs-rs`, a C ABI v3 host adapter. It runs the upstream `Runtime` on a joinable worker, forwards input through the upstream desktop input adapter, uses the upstream CPU/font/movie renderers and native audio backend, and publishes immutable CPU frame leases. Dynamic symbol export is feature-gated; static callers use the Rust-path query.
 
 The adapter uses upstream host bootstrap, cooperative frame driving and CPU frame composition, including deferred screenshot capture. It leaves profile identification and Amatsutsumi 1.03 recognition to upstream.
