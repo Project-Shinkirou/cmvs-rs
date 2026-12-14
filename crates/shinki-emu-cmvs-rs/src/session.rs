@@ -145,11 +145,7 @@ pub fn run(
         }),
         leases: Arc::new(AtomicUsize::new(0)),
         state: Mutex::new(abi::SessionState {
-            state: if window.suspended != 0 {
-                abi::SESSION_PAUSED
-            } else {
-                abi::SESSION_RUNNING
-            },
+            state: abi::SESSION_RUNNING,
             flags: 0,
             context_epoch: 1,
             output_epoch: 1,
@@ -183,7 +179,6 @@ pub fn run(
             &bindings,
             &audio_control,
             &commands,
-            window.suspended != 0,
         );
         match result {
             Err(error) if services.is_cancelled() && error.status == abi::CANCELLED => {}
@@ -252,7 +247,6 @@ fn pump(
     bindings: &KeyBindings,
     audio: &cmvs_audio::HostAudioControl,
     commands: &Receiver<Command>,
-    mut suspended: bool,
 ) -> Result<(), Failure> {
     let shared = backend.shared.clone();
     let canvas = startup.screen_size();
@@ -260,11 +254,9 @@ fn pump(
     let mut last_frame = start;
     let mut driver = FrameDriver::default();
     let mut next = start;
-    let mut controlled_pause = false;
-    let mut paused = suspended;
     let mut cursor_visibility = cmvs_core::format::cursor::CursorVisibility::default();
     let mut cursor_shown = true;
-    audio.set_active(!paused);
+    audio.set_active(true);
     while !shared.services.is_cancelled() {
         let timeout = next
             .saturating_duration_since(Instant::now())
@@ -272,9 +264,6 @@ fn pump(
         match commands.recv_timeout(timeout) {
             Ok(command) => {
                 match command {
-                    Command::Control(value) => {
-                        controlled_pause = value == abi::CONTROL_PAUSE;
-                    }
                     Command::Input(events) => {
                         for event in events {
                             match event {
@@ -307,14 +296,11 @@ fn pump(
                                     input.focus(focused, startup.input_mut());
                                     startup.set_focused(focused);
                                 }
-                                RuntimeEvent::WindowSuspended { suspended: value } => {
-                                    suspended = value
-                                }
                                 RuntimeEvent::WindowResized { width, height } => {
                                     backend.windowed_size = [width, height]
                                 }
                                 // The upstream input adapter consumes physical controls, not IME text.
-                                RuntimeEvent::TextInput { .. }
+                                RuntimeEvent::WindowSuspended { .. } | RuntimeEvent::TextInput { .. }
                                 | RuntimeEvent::WindowVisibility { .. } => {}
                             }
                         }
@@ -324,28 +310,8 @@ fn pump(
             Err(RecvTimeoutError::Disconnected) => break,
             Err(RecvTimeoutError::Timeout) => {}
         }
-        let next_pause = controlled_pause || suspended;
-        if next_pause != paused {
-            paused = next_pause;
-            audio.set_active(!paused);
-            last_frame = Instant::now();
-            driver.suspend();
-            shared
-                .state
-                .lock()
-                .map_err(|_| invalid(abi::PANICKED))?
-                .state = if paused {
-                abi::SESSION_PAUSED
-            } else {
-                abi::SESSION_RUNNING
-            };
-        }
         if shared.services.is_cancelled() {
             break;
-        }
-        if paused {
-            next = Instant::now() + Duration::from_millis(10);
-            continue;
         }
         if Instant::now() < next {
             continue;

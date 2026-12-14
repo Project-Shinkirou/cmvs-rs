@@ -178,7 +178,6 @@ struct Shared {
 }
 enum Command {
     Input(Vec<RuntimeEvent>),
-    Control(u32),
 }
 struct Handle {
     shared: Arc<Shared>,
@@ -343,21 +342,12 @@ unsafe extern "C" fn input(
 }
 unsafe extern "C" fn control(
     session: abi::Session,
-    command: u32,
+    _command: u32,
     error: *mut abi::Error,
 ) -> abi::Status {
     boundary(error, || {
-        let handle = unsafe { handle(session) }?;
-        if !matches!(command, abi::CONTROL_PAUSE | abi::CONTROL_RESUME) {
-            return Err(invalid(abi::UNSUPPORTED));
-        }
-        if handle.shared.services.is_cancelled() {
-            return Err(invalid(abi::CANCELLED));
-        }
-        handle
-            .commands
-            .try_send(Command::Control(command))
-            .map_err(|_| invalid(abi::CAPACITY))
+        unsafe { handle(session) }?;
+        Err(invalid(abi::UNSUPPORTED))
     })
 }
 unsafe extern "C" fn state(
