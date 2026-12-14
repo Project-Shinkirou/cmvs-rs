@@ -3,8 +3,8 @@
   "release_sequence": 4,
   "upstream_identity": {
     "repo": "https://github.com/Shizuku-in/cmvs-rs",
-    "ref_kind": "tag",
-    "ref_name": "v0.2.2",
-    "commit": "4f893928b0147a3424cccb299d87a56bfbf47a32"
+    "ref_kind": "branch",
+    "ref_name": "main",
+    "commit": "7887d98425ad15e22f993111d293fbc7a41ab54c"
   }
 }

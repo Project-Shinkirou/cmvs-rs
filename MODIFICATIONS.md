@@ -2,9 +2,7 @@
 
 Upstream: https://github.com/Shizuku-in/cmvs-rs
 
-Base commit: 4f893928b0147a3424cccb299d87a56bfbf47a32 (v0.2.2).
-
-Standalone release tags use `<upstream-version>-shinki-<patch-number>`. The version comes from the upstream tag without a leading `v`, and the patch number comes from `.shinki/release-attribution.json`.
+This workspace builds the adapter against unmodified upstream commit 7887d98425ad15e22f993111d293fbc7a41ab54c. Cargo resolves all five CMVS dependencies from this single revision.
 
 The Project-Shinkirou fork adds `crates/shinki-emu-cmvs-rs`, a C ABI v3 host adapter. It runs the upstream `Runtime` on a joinable worker, forwards input through the upstream desktop input adapter, uses the upstream CPU/font/movie renderers and native audio backend, and publishes immutable CPU frame leases. Dynamic symbol export is feature-gated; static callers use the Rust-path query.
 
@@ -20,4 +18,4 @@ The adapter publishes complete opaque RGBA8 canvases. Scene and font frames alre
 
 C ABI v3 cannot express custom cursor shapes, display enumeration/selection or host aspect/filter policy. Cosmetic cursor shape requests retain the Host default cursor with a one-time diagnostic. Other unavailable operations fail explicitly with UNSUPPORTED. Font selection uses the Host text-input modal and the upstream font-family resolver, never a native adapter-owned window.
 
-Corresponding source is published at https://github.com/Project-Shinkirou/cmvs-rs on branch `shinki`, and included in ShinkiEMU source bundles. The upstream LICENSE-MIT, LICENSE-APACHE and THIRD_PARTY_NOTICES.txt are retained unchanged and accompany the adapter.
+Adapter source is included here. The engine sources are resolved directly from the upstream Git commit in Cargo.lock.

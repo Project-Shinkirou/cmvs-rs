@@ -1,114 +1,12 @@
-# cmvs-rs
+# CMVS-rs for ShinkiEMU
 
-简体中文 | [English](README.en.md)
+This workspace contains only the ShinkiEMU ABI v3 adapter. The engine, profiles, desktop input, audio, and frame composition come from [Shizuku-in/cmvs-rs](https://github.com/Shizuku-in/cmvs-rs/tree/7887d98425ad15e22f993111d293fbc7a41ab54c). Use the upstream repository for the standalone player and its tools.
 
-用 **Rust** 重实现 Purple SOFTWARE 的 CMVS/CVNS 引擎。
-
-## ShinkiEMU 核心 CI
-
-独立核心使用仓库的锁文件和 `dynamic-plugin-export` 功能构建，CI 覆盖 Windows x64、Linux x64 和两种 macOS 架构。手动暂存核心包时，在 **ShinkiEMU core CI** 中选择目标，并提供 Git 跟踪的归属 JSON 路径。
-
-## 演示
-
-<table>
-  <tr>
-    <th colspan="2">Akiiro Renka (CVNS)</th>
-  </tr>
-  <tr>
-    <td align="center" width="50%">
-      <img src="docs/images/aki_switch.webp" alt="Akiiro Renka on Switch" width="100%">
-    </td>
-    <td align="center" width="50%">
-      <img src="docs/images/aki_vita.webp" alt="Akiiro Renka on PS Vita" width="100%">
-    </td>
-  </tr>
-  <tr>
-    <td align="center"><strong>Switch (Ryujinx)</strong></td>
-    <td align="center"><strong>PS Vita (Vita3K)</strong></td>
-  </tr>
-  <tr>
-    <th colspan="2">Amatsutsumi</th>
-  </tr>
-  <tr>
-    <td align="center" width="50%">
-      <img src="docs/images/amatsutsumi_windows11.webp" alt="Windows Example of Amatsutsumi" width="100%">
-    </td>
-    <td align="center" width="50%">
-      <img src="docs/images/amatsutsumi_ubuntu.webp" alt="Linux Example of Amatsutsumi" width="100%">
-    </td>
-  </tr>
-  <tr>
-    <td align="center"><strong>Windows</strong></td>
-    <td align="center"><strong>Linux</strong></td>
-  </tr>
-  <tr>
-    <td align="center" width="50%">
-      <img src="docs/images/amatsutsumi_android.webp" alt="Android Example of Amatsutsumi" width="100%">
-    </td>
-    <td align="center" width="50%">
-      <img src="docs/images/amatsutsumi_switch.webp" alt="Switch (Ryujinx) Example of Amatsutsumi" width="100%">
-    </td>
-  </tr>
-  <tr>
-    <td align="center"><strong>Android</strong></td>
-    <td align="center"><strong>Switch (Ryujinx)</strong></td>
-  </tr>
-  <tr>
-    <th colspan="2">Aoitori</th>
-  </tr>
-  <tr>
-    <td align="center" width="50%">
-      <img src="docs/images/aoitori_windows11.webp" alt="Windows Example of Aoitori" width="100%">
-    </td>
-    <td align="center" width="50%">
-      <img src="docs/images/aoitori_ubuntu.webp" alt="Linux Example of Aoitori" width="100%">
-    </td>
-  </tr>
-  <tr>
-    <td align="center"><strong>Windows</strong></td>
-    <td align="center"><strong>Linux</strong></td>
-  </tr>
-  <tr>
-    <td align="center" width="50%">
-      <img src="docs/images/aoitori_android.webp" alt="Android Example of Aoitori" width="100%">
-    </td>
-    <td align="center" width="50%">
-      <img src="docs/images/aoitori_switch.webp" alt="Switch (Ryujinx) Example of Aoitori" width="100%">
-    </td>
-  </tr>
-  <tr>
-    <td align="center"><strong>Android</strong></td>
-    <td align="center"><strong>Switch (Ryujinx)</strong></td>
-  </tr>
-</table>
-
-## 开始使用
-
-需要 Rust **1.90+ stable**。播放游戏见[运行指南](docs/guides/running.md)。
-
-检查启动脚本和运行测试：
-
-```bash
-cargo run --bin cmvs-inspect -- "game/data/pack/start.ps3"
-cargo test
+```sh
+cargo test --locked --lib -p shinki-emu-cmvs-rs --features dynamic-plugin-export
+cargo build --locked --release -p shinki-emu-cmvs-rs --features dynamic-plugin-export
 ```
 
-其他工具见[CLI 指南](docs/guides/cli.md)。
+For a dependency update, change the five CMVS revisions together, refresh Cargo.lock and review the upstream notices, the source attribution and the [adapter behavior](MODIFICATIONS.md). The release workflow requires separately reviewed version metadata. A branch build does not publish a release.
 
-## 汉化补丁支持
-
-请使用 [补丁转换工具](./tools/fan_patch/README.md) 自行转换汉化补丁为 cmvs-rs 标准封包，默认不提供汉化补丁支持。
-
-## 支持平台
-
-平台目标、支持状态与构建方法见[平台总览](platforms/README.md)。
-
-## 文档与开发
-
-- [文档导航](docs/README.md)：使用、API、格式与后端。
-- [游戏档案](docs/games/README.md)：支持范围与验证证据。
-- [架构与开发检查](docs/architecture.md)、[研究约定](docs/research.md)、[参考与许可](docs/references.md)。
-
-## 许可证
-
-[MIT](LICENSE-MIT) OR [Apache-2.0](LICENSE-APACHE) 
+The development revision follows a specific main commit newer than v0.2.2. The tag workflow requires an upstream version tag. Before release, align the dependency revisions and attribution with the reviewed upstream tag.

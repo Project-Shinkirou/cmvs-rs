@@ -15,11 +15,11 @@ default = []
 dynamic-plugin-export = []
 
 [dependencies]
-cmvs-core = { path = "../cmvs-core" }
-cmvs-desktop = { path = "../cmvs-desktop", features = ["audio-output"] }
+cmvs-core = { git = "https://github.com/Shizuku-in/cmvs-rs", rev = "7887d98425ad15e22f993111d293fbc7a41ab54c" }
+cmvs-desktop = { git = "https://github.com/Shizuku-in/cmvs-rs", rev = "7887d98425ad15e22f993111d293fbc7a41ab54c", features = ["audio-output"] }
 cmvs-native = { workspace = true, default-features = true }
 cmvs-host = { workspace = true, features = ["std-fs"] }
-cmvs-audio = { path = "../cmvs-audio" }
+cmvs-audio = { git = "https://github.com/Shizuku-in/cmvs-rs", rev = "7887d98425ad15e22f993111d293fbc7a41ab54c" }
 winit.workspace = true
 tracing = "0.1"
 roukaku-media-core = { git = "https://github.com/Project-Shinkirou/RoukakuEngine", rev = "794891a13f4daae32046871cba5fa4ca3e3b87db" }
