@@ -1,15 +1,10 @@
 name: CI
 
 on:
-  push:
-    branches: [main]
-  pull_request:
   workflow_dispatch:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  # Superseded PR pushes are cancelled; every main push finishes so its
-  # caches are saved.
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:

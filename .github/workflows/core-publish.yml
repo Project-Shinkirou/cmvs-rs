@@ -58,6 +58,7 @@ jobs:
   stage:
     needs: preflight
     strategy:
+      max-parallel: 2
       fail-fast: false
       matrix:
         target: ${{ fromJSON(needs.preflight.outputs.targets) }}
