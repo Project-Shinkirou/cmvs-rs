@@ -22,7 +22,7 @@ fn runtime_manifest_matches_native_descriptor() {
         flush: Some(flush),
     };
     assert_eq!(
-        unsafe { api.initialize.unwrap()(&diagnostics, &mut error) },
+        unsafe { api.table::<abi::DiagnosticsSinkV1>(abi::DIAGNOSTICS_EXTENSION, abi::DiagnosticsSinkV1::HEADER).unwrap().unwrap().initialize.unwrap()(&diagnostics, &mut error) },
         abi::OK
     );
     let mut descriptor = std::mem::MaybeUninit::uninit();

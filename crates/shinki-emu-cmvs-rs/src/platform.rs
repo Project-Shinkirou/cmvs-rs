@@ -22,7 +22,7 @@ fn unsupported(message: &'static str) -> Box<dyn Error + Send + Sync> {
     tracing::error!(
         event = "cmvs-rs.host.unsupported",
         request = message,
-        "C ABI v3 lacks required host capability"
+        "Host lacks required capability"
     );
     Box::new(Unsupported(message))
 }

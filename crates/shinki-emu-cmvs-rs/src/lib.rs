@@ -53,14 +53,11 @@ fn boundary(error: *mut abi::Error, run: impl FnOnce() -> Result<(), Failure>) -
 static INITIALIZED: AtomicBool = AtomicBool::new(false);
 static API: abi::CoreApi = abi::CoreApi {
     header: abi::Header::of::<abi::CoreApi>(),
-    initialize: Some(initialize),
+    layout: shinki_emu_abi::CORE_LAYOUT,
     describe: Some(describe),
-    probe: Some(probe),
     open: Some(open),
     input: Some(input),
-    control: Some(control),
     state: Some(state),
-    frame: Some(frame),
     cancel: Some(cancel),
     close: Some(close),
     extension: Some(extension),
@@ -447,13 +444,76 @@ unsafe extern "C" fn close(session: abi::Session, error: *mut abi::Error) -> abi
     })
 }
 unsafe extern "C" fn extension(
-    _name: abi::Bytes,
-    _version: u32,
+    name: abi::Bytes,
+    version: u32,
     output: *mut *const c_void,
 ) -> abi::Status {
-    if output.is_null() {
+    if output.is_null() || !output.is_aligned() {
         return abi::INVALID_ARGUMENT;
     }
     unsafe { output.write(std::ptr::null()) };
+    const STANDARD: shinki_emu_abi::StandardExtensions = shinki_emu_abi::standard_extensions!(
+        Some(initialize),
+        Some(probe),
+        Some(control),
+        Some(frame),
+    );
+    if let Some(table) = STANDARD.resolve(unsafe { name.as_slice(128) }.unwrap_or_default(), version) {
+        unsafe { output.write(table) };
+        return shinki_emu_abi::OK;
+    }
     abi::UNSUPPORTED
+}
+
+#[test]
+fn negotiate_native_v4() {
+    use shinki_emu_abi as v4;
+    let mut raw = &raw const API;
+    unsafe {
+        assert_eq!(shinki_emu_query(3, &mut raw), v4::UNSUPPORTED);
+        assert!(raw.is_null());
+        assert_eq!(shinki_emu_query(4, &mut raw), v4::OK);
+        let api = raw.as_ref().unwrap();
+        api.validate().unwrap();
+        assert!(
+            api.table::<v4::DiagnosticsSinkV1>(
+                v4::DIAGNOSTICS_EXTENSION,
+                v4::DiagnosticsSinkV1::HEADER
+            )
+            .unwrap()
+            .unwrap()
+            .initialize
+            .is_some()
+        );
+        assert!(
+            api.table::<v4::ProbeV1>(v4::PROBE_EXTENSION, v4::ProbeV1::HEADER)
+                .unwrap()
+                .unwrap()
+                .probe
+                .is_some()
+        );
+        assert!(
+            api.table::<v4::SessionControlV1>(
+                v4::SESSION_CONTROL_EXTENSION,
+                v4::SessionControlV1::HEADER
+            )
+            .unwrap()
+            .unwrap()
+            .control
+            .is_some()
+        );
+        assert!(
+            api.table::<v4::CpuFrameV1>(v4::CPU_FRAME_EXTENSION, v4::CpuFrameV1::HEADER)
+                .unwrap()
+                .unwrap()
+                .frame
+                .is_some()
+        );
+        let mut table = raw.cast();
+        assert_eq!(
+            api.extension.unwrap()(v4::Bytes::new(v4::CPU_FRAME_EXTENSION), 2, &mut table),
+            v4::UNSUPPORTED
+        );
+        assert!(table.is_null());
+    }
 }
