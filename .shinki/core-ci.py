@@ -61,7 +61,7 @@ def setup_host(host, env):
     elif host == "x86_64-unknown-linux-gnu" and env.get("GITHUB_ACTIONS") == "true":
         run("sudo", "apt-get", "update", env=env)
         run("sudo", "apt-get", "install", "-y", "pkg-config", "libasound2-dev",
-            "libxkbcommon-dev", "libwayland-dev", env=env)
+            "libfontconfig-dev", "libxkbcommon-dev", "libwayland-dev", env=env)
     elif host.endswith("-apple-darwin"):
         env["MACOSX_DEPLOYMENT_TARGET"] = "13.0"
 
