@@ -23,11 +23,11 @@ cmvs-audio = { git = "https://github.com/Shizuku-in/cmvs-rs", rev = "7887d98425a
 winit.workspace = true
 tracing = "0.1"
 roukaku-media-core = { git = "https://github.com/Project-Shinkirou/RoukakuEngine", rev = "4dcf89ad63e3fe5d851d56c9e072863fefc8def4" }
-shinki-emu-abi = { git = "https://github.com/Project-Shinkirou/ShinkiEMU-CoreKit", rev = "86b061971e5cd4e6a249e9d159ab939128d3d086", features = ["diagnostic-bridge"] }
-shinki-emu-sdk = { git = "https://github.com/Project-Shinkirou/ShinkiEMU-CoreKit", rev = "86b061971e5cd4e6a249e9d159ab939128d3d086", default-features = false, features = ["runtime"] }
+shinki-emu-abi = { git = "https://github.com/Project-Shinkirou/ShinkiEMU-CoreKit", rev = "e1de471b7ae6c54a6c1e7fe1b9f1f27cec92d922", features = ["diagnostic-bridge"] }
+shinki-emu-sdk = { git = "https://github.com/Project-Shinkirou/ShinkiEMU-CoreKit", rev = "e1de471b7ae6c54a6c1e7fe1b9f1f27cec92d922", default-features = false, features = ["runtime"] }
 
 [build-dependencies]
-shinki-emu-build = { git = "https://github.com/Project-Shinkirou/ShinkiEMU-CoreKit", rev = "86b061971e5cd4e6a249e9d159ab939128d3d086" }
+shinki-emu-build = { git = "https://github.com/Project-Shinkirou/ShinkiEMU-CoreKit", rev = "e1de471b7ae6c54a6c1e7fe1b9f1f27cec92d922" }
 
 [dev-dependencies]
 serde_json = "1"

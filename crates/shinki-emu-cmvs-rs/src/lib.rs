@@ -215,7 +215,7 @@ unsafe extern "C" fn open(
             return Err(invalid(abi::INVALID_ARGUMENT));
         }
         abi::RenderExtentSupport::default()
-            .validate_request(abi::CAP_CPU_SURFACE, request.render_extent)
+            .validate_request(false, request.render_extent)
             .map_err(invalid)?;
         let settings = config::Settings::parse(
             unsafe { shinki_emu_sdk::native::config_entries(config::descriptor(), request) }
@@ -444,6 +444,14 @@ unsafe extern "C" fn close(session: abi::Session, error: *mut abi::Error) -> abi
     })
 }
 unsafe extern "C" fn extension(
+    name: abi::Bytes,
+    version: u32,
+    output: *mut *const std::ffi::c_void,
+) -> abi::Status {
+    unsafe { abi::extensions_v1(resolve_v1, name, version, output) }
+}
+
+unsafe extern "C" fn resolve_v1(
     name: abi::Bytes,
     version: u32,
     output: *mut *const c_void,

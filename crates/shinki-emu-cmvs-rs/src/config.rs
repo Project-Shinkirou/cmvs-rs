@@ -107,7 +107,7 @@ pub fn descriptor() -> abi::Descriptor {
         family_id: b("cmvs"),
         plugin_id: b("cmvs-rs"),
         version: b(env!("CARGO_PKG_VERSION")),
-        capabilities: abi::CAP_CPU_SURFACE,
+        behavior: Some(abi::behaviors!(abi::CAP_CPU_SURFACE => 1)),
         formats: SCHEMA.formats.as_ptr(),
         format_count: SCHEMA.formats.len(),
         configuration: SCHEMA.fields.as_ptr(),
