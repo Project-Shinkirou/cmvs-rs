@@ -39,20 +39,7 @@ jobs:
             echo '::error::The tagged commit must track a release-owner-reviewed .shinki/release-attribution.json'
             exit 1
           fi
-          sequence=$(jq -er 'select(.adapter_branch == "shinki") | .release_sequence |
-            select(type == "number" and . > 0 and . <= 9007199254740991 and floor == .)' "$CORE_ATTRIBUTION")
-          tag=$(jq -er '.upstream_identity | select(.ref_kind == "tag") |
-            .ref_name | select(type == "string")' "$CORE_ATTRIBUTION")
-          version=${tag#v}
-          if [[ ! "$version" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-[0-9A-Za-z-]+(\.[0-9A-Za-z-]+)*)?$ ]]; then
-            printf '::error::Upstream ref must be a version tag, got %s\n' "$tag"
-            exit 1
-          fi
-          expected_tag="$version-shinki-$sequence"
-          if [[ "$GITHUB_REF_NAME" != "$expected_tag" ]]; then
-            printf '::error::Expected tag %s for the tracked release identity\n' "$expected_tag"
-            exit 1
-          fi
+          python3 -B .shinki/snapshot.py "$GITHUB_REPOSITORY" "$GITHUB_REF_NAME" "$CORE_ATTRIBUTION"
           printf 'attribution=%s\ntargets=%s\n' "$CORE_ATTRIBUTION" "$CORE_TARGETS" >> "$GITHUB_OUTPUT"
 
   stage:

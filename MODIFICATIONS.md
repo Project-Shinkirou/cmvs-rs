@@ -19,3 +19,11 @@ The adapter publishes complete opaque RGBA8 canvases. Scene and font frames alre
 C ABI v3 cannot express custom cursor shapes, display enumeration/selection or host aspect/filter policy. Cosmetic cursor shape requests retain the Host default cursor with a one-time diagnostic. Other unavailable operations fail explicitly with UNSUPPORTED. Font selection uses the Host text-input modal and the upstream font-family resolver, never a native adapter-owned window.
 
 Adapter source is included here. The engine sources are resolved directly from the upstream Git commit in Cargo.lock.
+
+## Project-Shinkirou snapshot-7887d98425ad-shinki-5
+
+This fork release uses the untagged Shizuku-in/cmvs-rs main snapshot
+7887d98425ad15e22f993111d293fbc7a41ab54c. Its nearest upstream release
+baseline is v0.2.2 (4f893928b0147a3424cccb299d87a56bfbf47a32), four commits earlier.
+The fork tag identifies the adapter commit. Each package records that commit,
+the distinct upstream revision and fork release sequence 5.
