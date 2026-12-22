@@ -6,11 +6,11 @@ import tomllib
 
 SOURCE = "https://github.com/Shizuku-in/cmvs-rs"
 SHA = "7887d98425ad15e22f993111d293fbc7a41ab54c"
-TAG = "snapshot-7887d98425ad-shinki-5"
+TAG = "snapshot-7887d98425ad-shinki-6"
 
 
 def check(repo, tag, record, root):
-    expected = dict(adapter_branch="shinki", release_sequence=5,
+    expected = dict(adapter_branch="shinki", release_sequence=6,
                     upstream_identity=dict(repo=SOURCE, ref_kind="branch", ref_name="main", commit=SHA))
     if (repo != "Project-Shinkirou/cmvs-rs" or tag != TAG or record != expected
             or type(record["release_sequence"]) is not int):

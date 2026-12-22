@@ -20,10 +20,10 @@ C ABI v3 cannot express custom cursor shapes, display enumeration/selection or h
 
 Adapter source is included here. The engine sources are resolved directly from the upstream Git commit in Cargo.lock.
 
-## Project-Shinkirou snapshot-7887d98425ad-shinki-5
+## Project-Shinkirou snapshot-7887d98425ad-shinki-6
 
 This fork release uses the untagged Shizuku-in/cmvs-rs main snapshot
 7887d98425ad15e22f993111d293fbc7a41ab54c. Its nearest upstream release
 baseline is v0.2.2 (4f893928b0147a3424cccb299d87a56bfbf47a32), four commits earlier.
 The fork tag identifies the adapter commit. Each package records that commit,
-the distinct upstream revision and fork release sequence 5.
+the distinct upstream revision and fork release sequence 6.

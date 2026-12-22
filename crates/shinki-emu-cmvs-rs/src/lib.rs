@@ -520,7 +520,7 @@ fn negotiate_native_v4() {
         let mut table = raw.cast();
         assert_eq!(
             api.extension.unwrap()(v4::Bytes::new(v4::CPU_FRAME_EXTENSION), 2, &mut table),
-            v4::UNSUPPORTED
+            v4::INCOMPATIBLE
         );
         assert!(table.is_null());
     }

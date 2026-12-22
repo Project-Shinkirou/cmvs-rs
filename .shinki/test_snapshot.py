@@ -9,7 +9,7 @@ record = json.loads((root / ".shinki/release-attribution.json").read_bytes())
 check(repo, TAG, record, root)
 for owner, tag, fields in [
     ("Project-Shinkirou/another-core", TAG, {}),
-    (repo, "0.2.2-shinki-5", {}),
+    (repo, "0.2.2-shinki-6", {}),
     (repo, TAG, {"commit": "0" * 40}),
     (repo, TAG, {"ref_kind": "tag", "ref_name": "v0.2.2"}),
     (repo, TAG, {"repo": "https://github.com/another/cmvs-rs"}),
