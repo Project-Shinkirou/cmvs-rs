@@ -207,8 +207,7 @@ unsafe extern "C" fn open(
             || !request.header.accepts::<abi::OpenRequest>()
             || !request.host.header.accepts::<abi::HostServices>()
             || request.session_epoch == 0
-            || request.window.focused > 1
-            || request.window.suspended > 1
+            || !request.window.flags_valid()
             || request.host.cancellation.is_cancelled.is_none()
             || (request.host.window.request.is_some() && request.host.window.invalidate.is_none())
         {
